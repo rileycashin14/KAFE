@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KAFE · Weekly bulk meals from Madison's local restaurants</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">KAFE<span>Madison, WI</span></a>
+    <nav>
+      <a href="#/lookup">Find my order</a>
+      <button class="cart-toggle" id="cartToggle" aria-controls="cart" aria-expanded="false">
+        Cart <span class="badge" id="cartCount">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <aside class="cart" id="cart" aria-label="Your order">
+    <div class="cart-head">
+      <h2>Your order</h2>
+      <button class="icon" id="cartClose" aria-label="Close cart">×</button>
+    </div>
+    <div id="cartBody"></div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <footer class="foot">
+    KAFE pools weekly orders so local, independent kitchens can cook in confirmed batches.
+    An item is only made if enough units are ordered by the cutoff. Otherwise it's cancelled and you aren't charged for it.
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

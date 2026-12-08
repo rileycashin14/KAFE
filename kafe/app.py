@@ -9,16 +9,22 @@ Weekly cycle:
      confirmed, the rest are cancelled, and each restaurant gets a production sheet.
 """
 import os
+import re
+import secrets
 from datetime import date, datetime
 from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import db
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "restaurants.json"
+STATIC = Path(__file__).resolve().parent / "static"
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class WeekIn(BaseModel):
@@ -104,6 +110,13 @@ def create_app(db_path: Optional[str] = None, now=datetime.now) -> FastAPI:
         conn.commit()
         return row(get_week(cur.lastrowid))
 
+    @app.get("/weeks")
+    def list_weeks(open_only: bool = False):
+        weeks = [row(w) for w in conn.execute("SELECT * FROM order_weeks ORDER BY week_of")]
+        for w in weeks:
+            w["accepting_orders"] = w["status"] == "open" and now() <= datetime.fromisoformat(w["order_cutoff"])
+        return [w for w in weeks if w["accepting_orders"]] if open_only else weeks
+
     @app.get("/weeks/{week_id}/menu")
     def menu(week_id: int):
         get_week(week_id)
@@ -150,7 +163,12 @@ def create_app(db_path: Optional[str] = None, now=datetime.now) -> FastAPI:
         w = get_week(week_id)
         if w["status"] != "open" or now() > datetime.fromisoformat(w["order_cutoff"]):
             raise HTTPException(409, "ordering for this week is closed")
+        if not order.customer_name.strip():
+            raise HTTPException(400, "customer_name is required")
+        if not EMAIL_RE.match(order.customer_email.strip()):
+            raise HTTPException(400, "customer_email is not a valid email address")
         total = 0
+        token = secrets.token_urlsafe(16)
         priced = []
         for line in order.lines:
             f = conn.execute("SELECT * FROM offerings WHERE id=? AND week_id=?", (line.offering_id, week_id)).fetchone()
@@ -163,10 +181,10 @@ def create_app(db_path: Optional[str] = None, now=datetime.now) -> FastAPI:
             priced.append((line, f["price_cents"]))
             total += line.quantity * f["price_cents"]
         cur = conn.execute(
-            "INSERT INTO orders (week_id, customer_name, customer_email, organization, delivery_address, created_at)"
-            " VALUES (?,?,?,?,?,?)",
-            (week_id, order.customer_name, order.customer_email, order.organization, order.delivery_address,
-             now().isoformat(timespec="seconds")),
+            "INSERT INTO orders (week_id, customer_name, customer_email, organization, delivery_address,"
+            " created_at, token) VALUES (?,?,?,?,?,?,?)",
+            (week_id, order.customer_name.strip(), order.customer_email.strip(), order.organization,
+             order.delivery_address, now().isoformat(timespec="seconds"), token),
         )
         oid = cur.lastrowid
         conn.executemany(
@@ -174,13 +192,34 @@ def create_app(db_path: Optional[str] = None, now=datetime.now) -> FastAPI:
             [(oid, l.offering_id, l.quantity, p) for l, p in priced],
         )
         conn.commit()
-        return {"order_id": oid, "total_cents": total}
+        return {"order_id": oid, "total_cents": total, "token": token}
+
+    def get_order(order_id: int, token: str):
+        o = conn.execute("SELECT * FROM orders WHERE id=?", (order_id,)).fetchone()
+        if not o or not o["token"] or not secrets.compare_digest(o["token"], token):
+            raise HTTPException(404, "order not found")
+        return o
+
+    @app.get("/orders/{order_id}")
+    def order_detail(order_id: int, token: str):
+        o = get_order(order_id, token)
+        w = get_week(o["week_id"])
+        lines = [row(l) for l in conn.execute(
+            "SELECT l.quantity, l.unit_price_cents, f.id AS offering_id, f.name, f.serves, f.fulfillment_day,"
+            " f.status AS offering_status, r.name AS restaurant FROM order_lines l"
+            " JOIN offerings f ON f.id=l.offering_id JOIN restaurants r ON r.id=f.restaurant_id"
+            " WHERE l.order_id=? ORDER BY f.fulfillment_day, r.name", (order_id,))]
+        d = {k: o[k] for k in ("id", "week_id", "customer_name", "customer_email", "organization",
+                               "delivery_address", "created_at", "status")}
+        d.update(week_of=w["week_of"], order_cutoff=w["order_cutoff"], lines=lines,
+                 can_cancel=o["status"] == "placed" and now() <= datetime.fromisoformat(w["order_cutoff"]),
+                 total_cents=sum(l["quantity"] * l["unit_price_cents"] for l in lines
+                                 if l["offering_status"] != "cancelled"))
+        return d
 
     @app.post("/orders/{order_id}/cancel")
-    def cancel_order(order_id: int):
-        o = conn.execute("SELECT * FROM orders WHERE id=?", (order_id,)).fetchone()
-        if not o:
-            raise HTTPException(404, "order not found")
+    def cancel_order(order_id: int, token: str):
+        o = get_order(order_id, token)
         w = get_week(o["week_id"])
         if now() > datetime.fromisoformat(w["order_cutoff"]):
             raise HTTPException(409, "cannot cancel after the order cutoff")
@@ -227,6 +266,12 @@ def create_app(db_path: Optional[str] = None, now=datetime.now) -> FastAPI:
             })
             s["payout_cents"] += units * f["price_cents"]
         return list(sheets.values())
+
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+    @app.get("/", include_in_schema=False)
+    def site():
+        return FileResponse(STATIC / "index.html")
 
     return app
 

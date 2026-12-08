@@ -41,7 +41,8 @@ CREATE TABLE IF NOT EXISTS orders (
     organization TEXT,
     delivery_address TEXT,
     created_at TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'placed' -- placed | cancelled
+    status TEXT NOT NULL DEFAULT 'placed', -- placed | cancelled
+    token TEXT NOT NULL DEFAULT ''          -- secret for customer order lookup / cancel
 );
 CREATE TABLE IF NOT EXISTS order_lines (
     id INTEGER PRIMARY KEY,
@@ -58,6 +59,9 @@ def connect(path: str) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(orders)")}
+    if "token" not in cols:  # databases created before the customer site
+        conn.execute("ALTER TABLE orders ADD COLUMN token TEXT NOT NULL DEFAULT ''")
     return conn
 
 

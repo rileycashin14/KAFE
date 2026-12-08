@@ -89,9 +89,9 @@ def test_full_cycle_confirms_when_minimum_met(env):
 def test_cancelled_when_minimum_missed(env):
     client, clock = env
     week, _, tray = setup_week(client)
-    oid = order(client, week["id"], tray["id"], 2).json()["order_id"]
+    placed = order(client, week["id"], tray["id"], 2).json()
     order(client, week["id"], tray["id"], 1)
-    client.post(f"/orders/{oid}/cancel")
+    assert client.post(f"/orders/{placed['order_id']}/cancel?token={placed['token']}").status_code == 200
     clock.t = datetime(2026, 12, 12)
     assert client.post(f"/weeks/{week['id']}/close").json()["cancelled"] == [tray["id"]]
     assert client.get(f"/weeks/{week['id']}/production").json() == []

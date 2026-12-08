@@ -35,11 +35,7 @@ const dateTimeFmt = iso => new Date(iso).toLocaleString("en-US", { weekday: "sho
 async function api(path, opts = {}) {
   const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const d = body.detail;
-    const msg = Array.isArray(d) ? d.map(e => `${e.loc?.slice(-1)[0] ?? ""}: ${e.msg}`).join("; ") : d;
-    throw new Error(msg || `Request failed (${res.status})`);
-  }
+  if (!res.ok) throw new Error(body.error || `Request failed (${res.status})`);
   return body;
 }
 
@@ -60,12 +56,12 @@ function setView(html) {
 // ---------- cart ----------
 function cartLines() {
   return Object.entries(state.cart.items)
-    .map(([id, qty]) => ({ item: state.menu.find(m => m.id === Number(id)), qty }))
+    .map(([id, qty]) => ({ item: state.menu.find(m => m.offering_id === Number(id)), qty }))
     .filter(l => l.item && l.qty > 0);
 }
 
 function setQty(offeringId, qty) {
-  const item = state.menu.find(m => m.id === offeringId);
+  const item = state.menu.find(m => m.offering_id === offeringId);
   if (!item) return;
   const max = item.units_remaining ?? Infinity;
   qty = Math.max(0, Math.min(qty, max));
@@ -83,9 +79,9 @@ function setQty(offeringId, qty) {
 function stepper(item, qty) {
   const max = item.units_remaining ?? Infinity;
   return `<span class="stepper" role="group" aria-label="Quantity of ${esc(item.name)}">
-    <button type="button" data-dec="${item.id}" aria-label="Remove one" ${qty === 0 ? "disabled" : ""}>−</button>
-    <output data-qty-for="${item.id}" aria-live="polite">${qty}</output>
-    <button type="button" data-inc="${item.id}" aria-label="Add one" ${qty >= max ? "disabled" : ""}>+</button>
+    <button type="button" data-dec="${item.offering_id}" aria-label="Remove one" ${qty === 0 ? "disabled" : ""}>−</button>
+    <output data-qty-for="${item.offering_id}" aria-live="polite">${qty}</output>
+    <button type="button" data-inc="${item.offering_id}" aria-label="Add one" ${qty >= max ? "disabled" : ""}>+</button>
   </span>`;
 }
 
@@ -148,11 +144,11 @@ document.addEventListener("click", e => {
 // ---------- menu ----------
 async function loadWeek(weekId) {
   state.weekId = weekId;
-  state.menu = weekId ? await api(`/weeks/${weekId}/menu`) : [];
+  state.menu = weekId ? await api(`/api/weeks/${weekId}/menu`) : [];
   if (state.cart.weekId !== weekId) state.cart = { weekId, items: {} };
   // drop cart lines for items that are gone or now over capacity
   for (const [id, qty] of Object.entries(state.cart.items)) {
-    const item = state.menu.find(m => m.id === Number(id));
+    const item = state.menu.find(m => m.offering_id === Number(id));
     if (!item) delete state.cart.items[id];
     else if (item.units_remaining != null && qty > item.units_remaining) state.cart.items[id] = item.units_remaining;
   }
@@ -170,7 +166,7 @@ function filtered() {
 }
 
 function card(item) {
-  const qty = state.cart.items[item.id] || 0;
+  const qty = state.cart.items[item.offering_id] || 0;
   const pct = Math.min(100, Math.round(100 * item.units_ordered / item.min_units));
   const met = item.units_ordered >= item.min_units;
   const need = item.min_units - item.units_ordered;
@@ -210,7 +206,7 @@ function renderMenuList() {
 }
 
 async function showMenu() {
-  state.weeks = await api("/weeks?open_only=true");
+  state.weeks = await api("/api/weeks?open_only=true");
   if (!state.weeks.length) {
     await loadWeek(null);
     setView(`<div class="hero"><div><h1>This week's menu</h1>
@@ -218,8 +214,8 @@ async function showMenu() {
     return;
   }
   const wanted = Number(new URLSearchParams(location.hash.split("?")[1]).get("week"));
-  const week = state.weeks.find(w => w.id === wanted) ?? state.weeks.find(w => w.id === state.cart.weekId) ?? state.weeks[0];
-  await loadWeek(week.id);
+  const week = state.weeks.find(w => w.order_week_id === wanted) ?? state.weeks.find(w => w.order_week_id === state.cart.weekId) ?? state.weeks[0];
+  await loadWeek(week.order_week_id);
 
   const restaurants = [...new Set(state.menu.map(m => m.restaurant))].sort();
   const tags = [...new Set(state.menu.flatMap(m => m.dietary))].sort();
@@ -231,7 +227,7 @@ async function showMenu() {
         <span class="cutoff">Order by ${esc(dateTimeFmt(week.order_cutoff))} · ${esc(timeLeft(week.order_cutoff))}</span>
       </div>
       ${state.weeks.length > 1 ? `<label class="week-pick">Order week
-        <select id="weekSel">${state.weeks.map(w => `<option value="${w.id}" ${w.id === week.id ? "selected" : ""}>Week of ${esc(dayFmt(w.week_of))}</option>`).join("")}</select>
+        <select id="weekSel">${state.weeks.map(w => `<option value="${w.order_week_id}" ${w.order_week_id === week.order_week_id ? "selected" : ""}>Week of ${esc(dayFmt(w.week_of))}</option>`).join("")}</select>
       </label>` : ""}
     </div>
     <div class="filters" role="search">
@@ -256,7 +252,7 @@ async function showMenu() {
 
 // ---------- checkout ----------
 async function showCheckout() {
-  if (!state.weeks.length) state.weeks = await api("/weeks?open_only=true");
+  if (!state.weeks.length) state.weeks = await api("/api/weeks?open_only=true");
   if (!state.menu.length && state.cart.weekId) {
     try { await loadWeek(state.cart.weekId); } catch { /* week gone */ }
   }
@@ -265,7 +261,7 @@ async function showCheckout() {
     setView(`<h1>Checkout</h1><p class="empty">Your cart is empty. <a href="#/">Browse this week's menu</a>.</p>`);
     return;
   }
-  const week = state.weeks.find(w => w.id === state.cart.weekId);
+  const week = state.weeks.find(w => w.order_week_id === state.cart.weekId);
   const saved = load("kafe.customer", {});
   setView(`
     <h1>Checkout</h1>
@@ -297,9 +293,9 @@ async function showCheckout() {
     }
     btn.disabled = true;
     try {
-      const res = await api(`/weeks/${state.cart.weekId}/orders`, {
+      const res = await api(`/api/weeks/${state.cart.weekId}/orders`, {
         method: "POST",
-        body: JSON.stringify({ ...data, lines: cartLines().map(l => ({ offering_id: l.item.id, quantity: l.qty })) }),
+        body: JSON.stringify({ ...data, lines: cartLines().map(l => ({ offering_id: l.item.offering_id, quantity: l.qty })) }),
       });
       save("kafe.customer", data);
       const orders = load(ORDERS_KEY, []);
@@ -321,14 +317,14 @@ async function showCheckout() {
 // ---------- order detail ----------
 async function showOrder(id, token, isNew) {
   let o;
-  try { o = await api(`/orders/${id}?token=${encodeURIComponent(token)}`); }
+  try { o = await api(`/api/orders/${id}?token=${encodeURIComponent(token)}`); }
   catch { setView(`<h1>Order not found</h1><p>Check that you used the full link from your confirmation. <a href="#/lookup">Find my order</a></p>`); return; }
-  const link = `${location.origin}/#/order/${o.id}/${token}`;
+  const link = `${location.origin}/#/order/${o.order_id}/${token}`;
   const anyListed = o.lines.some(l => l.offering_status === "listed");
   setView(`
     ${isNew ? `<p class="alert ok">Order placed. Save the link below: it's how you view or cancel this order.</p>` : ""}
     <div class="hero"><div>
-      <h1>Order #${o.id} <span class="status ${esc(o.status)}">${o.status === "placed" ? "Placed" : "Cancelled"}</span></h1>
+      <h1>Order #${o.order_id} <span class="status ${esc(o.status)}">${o.status === "placed" ? "Placed" : "Cancelled"}</span></h1>
       <p>For the week of ${esc(dayFmt(o.week_of))} · ${esc(o.customer_name)}${o.organization ? ` · ${esc(o.organization)}` : ""}</p>
     </div></div>
     <div class="two-col">
@@ -356,9 +352,9 @@ async function showOrder(id, token, isNew) {
     catch { document.getElementById("orderLink").select(); }
   });
   document.getElementById("cancelBtn")?.addEventListener("click", async e => {
-    if (!confirm(`Cancel order #${o.id}? This can't be undone.`)) return;
+    if (!confirm(`Cancel order #${o.order_id}? This can't be undone.`)) return;
     e.target.disabled = true;
-    try { await api(`/orders/${o.id}/cancel?token=${encodeURIComponent(token)}`, { method: "POST" }); showOrder(id, token, false); }
+    try { await api(`/api/orders/${o.order_id}/cancel?token=${encodeURIComponent(token)}`, { method: "POST" }); showOrder(id, token, false); }
     catch (err) { document.getElementById("cancelMsg").innerHTML = `<p class="alert error">${esc(err.message)}</p>`; e.target.disabled = false; }
   });
 }
@@ -402,5 +398,86 @@ async function route() {
   }
   renderCart();
 }
+// ---------- Updates from the web (server: app/update.py), the same as PartyTrail's ----------
+// On this Mac and Tailscale devices the top bar has Check for updates. It turns into "Update available" when GitHub has
+// something newer: checked when the page opens and again every 30 minutes while it stays open (the server asks GitHub at most
+// every 10 minutes). Update now pulls the new code, backs up the database and restarts KAFE; the page waits for the new server
+// (its boot id changes) and reloads. Every page, customers' too, also notices when KAFE was updated while it was open and
+// offers a reload, so nobody orders from old code.
+const updBtn = document.getElementById("updbtn");
+const updDialog = document.getElementById("upd");
+const updBody = document.getElementById("updBody");
+const updNow = document.getElementById("updNow");
+const RECHECK_MS = 30 * 60 * 1000, VERSION_POLL_MS = 2 * 60 * 1000;
+
+function updateButton(info) {
+  const on = !!(info && info.available);
+  updBtn.classList.toggle("on", on);
+  updBtn.textContent = on ? "Update available" : "Check for updates";
+}
+
+async function quietUpdateCheck() {
+  try { updateButton(await api("/api/update/check")); } catch { /* quiet: the button still opens the full check */ }
+}
+
+async function checkUpdates() {
+  updBody.innerHTML = `<p class="hint">Asking GitHub...</p>`;
+  updNow.hidden = true; updNow.disabled = false; updNow.textContent = "Update now";
+  updDialog.showModal();
+  let info;
+  try { info = await api("/api/update/check?force=1"); }
+  catch (e) { updBody.innerHTML = `<p class="alert error">${esc(e.message)}</p>`; return; }
+  updateButton(info);
+  if (!info.supported) { updBody.innerHTML = `<p>${esc(info.reason)}</p>`; return; }
+  if (info.error) {
+    updBody.innerHTML = `<p class="alert error">${esc(info.error)}</p><p class="hint">Check the Mac's internet connection and GitHub sign-in, then try again.</p>`;
+    return;
+  }
+  if (!info.available) { updBody.innerHTML = `<p>KAFE ${esc(info.current)} is the newest version.</p>`; return; }
+  updBody.innerHTML = `
+    <p>You have ${esc(info.current)}. ${info.behind ? `GitHub has ${esc(info.latest)}.` : "Newer code is already in the KAFE folder."}</p>
+    ${info.new.map(v => `<h3>What's new in ${esc(v.version)}</h3><ul class="whatsnew">${v.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>`).join("")}
+    <p class="hint">The database is backed up first. KAFE restarts, which takes a few seconds. Orders and carts are kept.</p>`;
+  updNow.hidden = false;
+}
+
+async function runUpdate() {
+  updNow.disabled = true; updNow.textContent = "Updating...";
+  let r;
+  try { r = await api("/api/update", { method: "POST", body: "{}" }); }
+  catch (e) { updNow.disabled = false; updNow.textContent = "Update now"; updBody.insertAdjacentHTML("beforeend", `<p class="alert error">${esc(e.message)}</p>`); return; }
+  updNow.textContent = "Restarting...";
+  updBody.innerHTML = `<p>Downloaded. KAFE is restarting...</p>`;
+  for (let i = 0; i < 60; i++) {
+    await new Promise(res => setTimeout(res, 1000));
+    try { const m = await api("/api/meta"); if (m.boot !== r.boot) { location.reload(); return; } } catch { /* still restarting */ }
+  }
+  updBody.innerHTML = `<p class="alert error">KAFE has not come back after a minute.</p>
+    <p>On the Mac, run KAFE.command (or <code>python3 ~/KAFE/kafe_service.py status</code>) to see why.</p>`;
+  updNow.disabled = false; updNow.textContent = "Reload"; updNow.onclick = () => location.reload();
+}
+
+// Every page: was KAFE updated while this page was open?
+async function watchVersion() {
+  try {
+    const m = await api("/api/meta");
+    if (state.meta && m.version !== state.meta.version) document.getElementById("newver").hidden = false;
+  } catch { /* the server is restarting or the network dropped: try again next time */ }
+}
+
+async function startUpdates() {
+  try { state.meta = await api("/api/meta"); } catch { return; }
+  document.getElementById("ver").textContent = `KAFE ${state.meta.version}`;
+  setInterval(watchVersion, VERSION_POLL_MS);
+  if (!state.meta.can_update) return;
+  updBtn.hidden = false;
+  updBtn.addEventListener("click", checkUpdates);
+  updNow.addEventListener("click", runUpdate);
+  document.getElementById("updClose").addEventListener("click", () => updDialog.close());
+  quietUpdateCheck();
+  setInterval(quietUpdateCheck, RECHECK_MS);
+}
+
+document.getElementById("reloadBtn").addEventListener("click", () => location.reload());
 window.addEventListener("hashchange", route);
-route();
+route().then(startUpdates);

@@ -47,7 +47,7 @@ def order(client, week_id, offering_id, qty, who="Acme"):
 def test_seeded_prospects(env):
     client, _ = env
     rs = client.get("/restaurants").json()
-    assert len(rs) == 20 and all(r["status"] == "prospect" for r in rs)
+    assert len(rs) == 19 and all(r["status"] == "prospect" for r in rs)
 
 
 def test_only_active_restaurants_can_list(env):

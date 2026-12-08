@@ -23,7 +23,7 @@ committed to in advance.
 
 ## Restaurant prospects
 
-`data/restaurants.json` holds a first-pass list of 20 locally owned Madison restaurants and caterers, gathered from public sources. They are seeded as `prospect`, so promote one to `active` once it signs on. See [docs/RESTAURANTS.md](docs/RESTAURANTS.md). **None of the entries are verified yet.**
+`data/restaurants.json` holds a first-pass list of 19 locally owned Madison restaurants and caterers, gathered from public sources. They are seeded as `prospect`, so promote one to `active` once it signs on. See [docs/RESTAURANTS.md](docs/RESTAURANTS.md). **None of the entries are verified yet.**
 
 ## Customer website
 

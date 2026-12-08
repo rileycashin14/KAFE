@@ -20,7 +20,11 @@ This list was compiled from public web sources. **Ownership, contacts and cateri
 
 ## Tier 2: well-loved independents (ask about bulk trays)
 
-Lao Laan Xang (Laotian, family-owned) · Ha Long Bay (Thai/Vietnamese/Laotian, family-owned, Willy St) · Ahan (Laotian, family-run, Williamson St) · Brasserie V (Belgian, Monroe St; has offered family meal kits) · Longtable Beer Cafe (has offered family meal kits) · Mickies Dairy Bar (diner since 1946) · Kavanaugh's Esquire Club (family-owned supper club) · Otto's (locally owned) · Tutto Pasta (family-owned Italian)
+Lao Laan Xang (Laotian, family-owned) · Ha Long Bay (Thai/Vietnamese/Laotian, family-owned, Willy St) · Ahan (Laotian, family-run, Williamson St) · Brasserie V (Belgian, Monroe St; has offered family meal kits) · Longtable Beer Cafe (has offered family meal kits) · Mickies Dairy Bar (diner since 1946) · Kavanaugh's Esquire Club (family-owned supper club) · Otto's (locally owned)
+
+## Removed
+
+- Tutto Pasta: closed (removed 2026-12-08).
 
 ## Next research steps
 

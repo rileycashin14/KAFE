@@ -23,7 +23,6 @@
     {"slug": "longtable-beer-cafe", "name": "Longtable Beer Cafe", "cuisine": "American / beer cafe", "ownership": "independent", "bulk_signal": "Has offered family-style meal kits", "website": null, "contact": null, "source": "Visit Madison take-and-bake guide", "verified": false},
     {"slug": "mickies-dairy-bar", "name": "Mickies Dairy Bar", "cuisine": "Breakfast diner", "ownership": "independent, same address since 1946 (Monroe St)", "bulk_signal": "Unknown - ask", "website": null, "contact": null, "source": "Time Out Madison", "verified": false},
     {"slug": "kavanaughs-esquire-club", "name": "Kavanaugh's Esquire Club", "cuisine": "Supper club", "ownership": "family-owned, ~80 years (north side)", "bulk_signal": "Unknown - ask", "website": null, "contact": null, "source": "City Cast Madison", "verified": false},
-    {"slug": "ottos", "name": "Otto's", "cuisine": "Mediterranean / steakhouse", "ownership": "locally owned", "bulk_signal": "Unknown - ask", "website": null, "contact": null, "source": "OpenTable", "verified": false},
-    {"slug": "tutto-pasta", "name": "Tutto Pasta", "cuisine": "Italian", "ownership": "family-owned", "bulk_signal": "Unknown - ask (pasta trays are a natural bulk fit)", "website": null, "contact": null, "source": "UW local restaurant guide", "verified": false}
+    {"slug": "ottos", "name": "Otto's", "cuisine": "Mediterranean / steakhouse", "ownership": "locally owned", "bulk_signal": "Unknown - ask", "website": null, "contact": null, "source": "OpenTable", "verified": false}
   ]
 }

@@ -23,7 +23,6 @@ SAMPLE = {
         ("Weekly meal-prep pack", "Five portioned lunches with rotating mains and sides.", 5, 6500, 5, 20, ["gluten-free"], 0),
         ("Roasted vegetable lasagna", "Full hotel pan, ready to reheat.", 12, 9500, 2, 6, ["vegetarian"], 2),
     ],
-    "tutto-pasta": [("Baked ziti tray", "Ziti, red sauce, ricotta and mozzarella.", 10, 8500, 3, 10, ["vegetarian"], 1)],
     "just-veggiez": [("Plant-based taco bar", "Seasoned jackfruit, beans, rice, salsa, tortillas.", 10, 11000, 2, 6, ["vegan", "gluten-free"], 4)],
 }
 

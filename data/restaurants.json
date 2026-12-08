@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "compiled": "2026-12-08",
+    "region": "Madison, WI",
+    "note": "First-pass prospect list compiled from public web sources. Ownership, addresses, contacts and catering capability are UNVERIFIED unless verified=true. Confirm directly with each business before outreach or listing."
+  },
+  "restaurants": [
+    {"slug": "banzo", "name": "Banzo", "cuisine": "Mediterranean", "ownership": "locally owned, woman-owned (per Madison Public Library vendor list)", "bulk_signal": "Catering program; take & bake family meals", "website": "https://banzomadison.com", "contact": "catering.banzo@gmail.com / 608-441-2002", "source": "Madison Public Library approved caterers list (2024)", "verified": false},
+    {"slug": "ugly-apple-cafe", "name": "Ugly Apple Cafe", "cuisine": "Breakfast / all-day, food-waste focused", "ownership": "locally owned, woman-owned", "bulk_signal": "Catering", "website": "https://uglyapplecafe.com", "contact": "uglyapplecafe@gmail.com / 608-352-8459", "source": "Madison Public Library approved caterers list (2024)", "verified": false},
+    {"slug": "heritage-catering", "name": "Heritage Catering", "cuisine": "Farm-to-table", "ownership": "local", "bulk_signal": "Dedicated caterer", "website": "https://heritagecateringmadison.com", "contact": "info@heritagecateringmadison.com", "source": "Madison Public Library approved caterers list (2024)", "verified": false},
+    {"slug": "blue-plate-catering", "name": "Blue Plate Catering", "cuisine": "American / events", "ownership": "locally owned and operated since 1992", "bulk_signal": "Dedicated caterer", "website": null, "contact": null, "source": "The Knot / Madison Public Library list", "verified": false},
+    {"slug": "upstairs-downstairs-catering", "name": "Upstairs Downstairs Catering", "cuisine": "American, vegan & allergen-free options", "ownership": "family-owned and operated", "bulk_signal": "Carryout, delivery and MEAL PREP options - strongest weekly-fit lead", "website": null, "contact": null, "source": "The Knot", "verified": false},
+    {"slug": "el-pastor", "name": "El Pastor", "cuisine": "Mexican", "ownership": "local", "bulk_signal": "Catering order form on website", "website": null, "contact": null, "source": "Madison Public Library approved caterers list (2024)", "verified": false},
+    {"slug": "ians-pizza", "name": "Ian's Pizza", "cuisine": "Pizza", "ownership": "Madison-founded", "bulk_signal": "Catering order form on website", "website": null, "contact": null, "source": "Madison Public Library approved caterers list (2024)", "verified": false},
+    {"slug": "3de-mediterranean", "name": "3DE Mediterranean", "cuisine": "Mediterranean", "ownership": "local", "bulk_signal": "Catering", "website": null, "contact": null, "source": "Madison Public Library caterer directory", "verified": false},
+    {"slug": "adamah-cafe", "name": "Adamah Cafe", "cuisine": "Kosher (UW Hillel)", "ownership": "nonprofit-operated", "bulk_signal": "Catering", "website": null, "contact": null, "source": "Madison Public Library caterer directory", "verified": false},
+    {"slug": "just-veggiez", "name": "Just Veggiez", "cuisine": "Vegan", "ownership": "local", "bulk_signal": "Catering", "website": null, "contact": null, "source": "Madison Public Library caterer directory", "verified": false},
+    {"slug": "moonhalf-catering", "name": "Moonhalf Catering", "cuisine": "Indian / Pakistani", "ownership": "local", "bulk_signal": "Catering", "website": null, "contact": null, "source": "Madison Public Library caterer directory", "verified": false},
+    {"slug": "lao-laan-xang", "name": "Lao Laan Xang", "cuisine": "Laotian", "ownership": "family-owned", "bulk_signal": "Unknown - ask", "website": null, "contact": null, "source": "Time Out Madison", "verified": false},
+    {"slug": "ha-long-bay", "name": "Ha Long Bay", "cuisine": "Thai / Vietnamese / Laotian", "ownership": "family-owned (Willy Street)", "bulk_signal": "Unknown - ask", "website": null, "contact": null, "source": "UW local restaurant guide", "verified": false},
+    {"slug": "ahan", "name": "Ahan", "cuisine": "Laotian / Southeast Asian", "ownership": "family-run (Brown-Soukaseume family), Williamson St", "bulk_signal": "Unknown - ask", "website": null, "contact": null, "source": "web guide", "verified": false},
+    {"slug": "brasserie-v", "name": "Brasserie V", "cuisine": "Belgian", "ownership": "independent (Monroe St)", "bulk_signal": "Has offered family-style meal kits", "website": null, "contact": null, "source": "Visit Madison take-and-bake guide", "verified": false},
+    {"slug": "longtable-beer-cafe", "name": "Longtable Beer Cafe", "cuisine": "American / beer cafe", "ownership": "independent", "bulk_signal": "Has offered family-style meal kits", "website": null, "contact": null, "source": "Visit Madison take-and-bake guide", "verified": false},
+    {"slug": "mickies-dairy-bar", "name": "Mickies Dairy Bar", "cuisine": "Breakfast diner", "ownership": "independent, same address since 1946 (Monroe St)", "bulk_signal": "Unknown - ask", "website": null, "contact": null, "source": "Time Out Madison", "verified": false},
+    {"slug": "kavanaughs-esquire-club", "name": "Kavanaugh's Esquire Club", "cuisine": "Supper club", "ownership": "family-owned, ~80 years (north side)", "bulk_signal": "Unknown - ask", "website": null, "contact": null, "source": "City Cast Madison", "verified": false},
+    {"slug": "ottos", "name": "Otto's", "cuisine": "Mediterranean / steakhouse", "ownership": "locally owned", "bulk_signal": "Unknown - ask", "website": null, "contact": null, "source": "OpenTable", "verified": false},
+    {"slug": "tutto-pasta", "name": "Tutto Pasta", "cuisine": "Italian", "ownership": "family-owned", "bulk_signal": "Unknown - ask (pasta trays are a natural bulk fit)", "website": null, "contact": null, "source": "UW local restaurant guide", "verified": false}
+  ]
+}

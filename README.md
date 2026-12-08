@@ -1,0 +1,59 @@
+# KAFE
+
+Weekly bulk food ordering from **locally owned restaurants in Madison, Wisconsin**.
+
+Restaurants post bulk items for the coming week (trays, family meals, meal-prep packs).
+Customers such as offices, teams, households and groups order before a weekly cutoff. Each
+restaurant then gets one consolidated production sheet, so it cooks in batches it has
+committed to in advance.
+
+## How a week works
+
+1. **Open a week.** An admin creates an order week: the Monday of the fulfillment week, plus an order cutoff before it.
+2. **Restaurants list offerings.** Each `active` restaurant posts items with:
+   - `serves`: people per unit
+   - `price_cents`
+   - `min_units`: the smallest batch worth cooking
+   - `max_units`: kitchen capacity
+   - `fulfillment_day`
+   - dietary tags
+3. **Customers order** until the cutoff. Capacity is enforced, and orders can be cancelled until the cutoff.
+4. **Close the week** after the cutoff. Offerings that reached `min_units` are **confirmed**, and the rest are **cancelled**.
+5. **Production sheets.** `GET /weeks/{id}/production` gives each restaurant its units, servings, the per-order breakdown, and its payout.
+
+## Restaurant prospects
+
+`data/restaurants.json` holds a first-pass list of 20 locally owned Madison restaurants and caterers, gathered from public sources. They are seeded as `prospect`, so promote one to `active` once it signs on. See [docs/RESTAURANTS.md](docs/RESTAURANTS.md). **None of the entries are verified yet.**
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+uvicorn kafe.app:app --reload      # API docs at http://localhost:8000/docs
+pytest -q
+```
+
+The SQLite file defaults to `kafe.db`. Override it with `KAFE_DB=/path/to.db`.
+
+## API
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/restaurants?status=` | List restaurants |
+| POST | `/restaurants/{id}/status/{prospect\|active\|paused}` | Onboard or pause a restaurant |
+| POST | `/weeks` | Open an order week |
+| POST | `/weeks/{id}/offerings` | Restaurant posts a bulk item |
+| GET | `/weeks/{id}/menu` | Customer-facing menu with remaining capacity |
+| POST | `/weeks/{id}/orders` | Place an order |
+| POST | `/orders/{id}/cancel` | Cancel an order before the cutoff |
+| POST | `/weeks/{id}/close` | Confirm or cancel offerings against their minimums |
+| GET | `/weeks/{id}/production` | Per-restaurant production sheets and payouts |
+
+## Not built yet
+
+- Auth and roles (admin, restaurant, customer)
+- Payments, with refunds when an item misses its minimum
+- Notifications: order confirmations, and production sheets emailed to restaurants
+- Delivery and pickup logistics
+- A web front end
+- Recurring standing orders ("same order every week")
